@@ -1,0 +1,64 @@
+# Test Plan and Results
+
+## Campus Hostel Booking and Management System
+
+Test date: 29 November 2026
+
+## 1. Purpose and scope
+
+This plan describes how the five core features of the system were tested: registration and login, hostel browsing, room booking, payment through the Paystack test mode, and the manager dashboard. Testing combines manual test cases and one automated test script.
+
+## 2. Test environment
+
+- Local server: XAMPP (Apache and MySQL), PHP 8.2
+- Database: campus_hostel_db
+- Browser: Google Chrome
+- Payment: Paystack test mode (test mobile money number 0551234987, MTN)
+
+## 3. Manual test cases
+
+| ID | Feature | Steps | Expected result | Status |
+|----|---------|-------|-----------------|--------|
+| M1 | Registration | Open register.php, fill in all fields and submit | Account is created; password is stored as a hash | Pass |
+| M2 | Student login | Log in with the registered email and password | Student is taken to the student dashboard | Pass |
+| M3 | Manager login | Log in with the manager account | Manager is taken to the manager dashboard | Pass |
+| M4 | Browse rooms | Open hostels.php | All hostels and rooms are listed with price, type and status | Pass |
+| M5 | Filter rooms | Filter by room type and by maximum price | Only matching rooms are shown | Pass |
+| M6 | Book a room | Click Book on an available room, choose dates, submit | Booking is saved with status Pending and the room becomes Booked | Pass |
+| M7 | One active booking | Try to book a second room with the same student | System refuses with a message | Pass |
+| M8 | Pending bookings | Log in as manager after a student books | Pending booking appears on the manager dashboard | Pass |
+| M9 | Approve booking | Click Approve on a pending booking | Status changes to Approved | Pass |
+| M10 | Reject booking | Click Reject on a pending booking | Status changes to Rejected and the room is Available again | Pass |
+| M11 | Add room | Fill in the Add a room form as manager | Room appears in the occupancy table and on hostels.php | Pass |
+| M12 | Payment | My bookings, Pay now, confirm on the Paystack test page | Payment page shows success; payment is recorded as Success | Pass |
+| M13 | Access control | Open manager_dashboard.php without logging in | User is redirected to the login page | Pass |
+| M14 | Logout | Click Log out | Session ends and the login page opens | Pass |
+
+## 4. Automated test
+
+File: tests/run_tests.php. The script runs inside a database transaction and rolls back at the end, so it leaves no test data behind. It is run from the terminal with:
+
+C:\xampp\php\php.exe tests\run_tests.php
+
+| ID | Check | Result |
+|----|-------|--------|
+| A1 | Password is stored as a hash, not plain text | Pass |
+| A2 | Correct password verifies against the hash | Pass |
+| A3 | Wrong password fails verification | Pass |
+| A4 | Duplicate student email is rejected | Pass |
+| A5 | Duplicate room number in the same hostel is rejected | Pass |
+| A6 | Booking for a non-existent student is rejected | Pass |
+| A7 | New room is Available by default | Pass |
+| A8 | New booking starts with status Pending | Pass |
+
+Overall result: 8 passed, 0 failed.
+
+## 5. Issues found during testing
+
+- Pages returned Not Found because the PHP files were first saved inside the assets folder. They were moved beside index.php.
+- A configuration file was saved with a misspelt extension (.phpo) and was renamed to .php.
+- The secret API keys are excluded from the repository using .gitignore.
+
+## 6. Summary
+
+All 14 manual test cases and all 8 automated checks passed. The core booking and payment flow was tested end to end and works.
