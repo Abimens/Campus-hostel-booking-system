@@ -1,6 +1,7 @@
 <?php
 session_start();
 require "connection.php";
+require "sms_helper.php";
 
 if (!isset($_SESSION["role"]) || $_SESSION["role"] !== "manager") {
     header("Location: login.php");
@@ -42,6 +43,16 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 }
                 $conn->commit();
                 $message = "Booking " . strtolower($status) . ".";
+
+                $ph = $conn->prepare("SELECT s.Phone FROM Students s
+                                      JOIN Bookings b ON b.Student_ID = s.Student_ID
+                                      WHERE b.Booking_ID = ?");
+                $ph->bind_param("i", $booking_id);
+                $ph->execute();
+                $st = $ph->get_result()->fetch_assoc();
+                if ($st) {
+                    send_sms($st["Phone"], "Your hostel booking has been " . strtolower($status) . ".");
+                }
             } catch (Exception $e) {
                 $conn->rollback();
                 $error = "Something went wrong. Try again.";

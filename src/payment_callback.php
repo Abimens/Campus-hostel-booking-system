@@ -2,6 +2,7 @@
 session_start();
 require "connection.php";
 require "paystack_config.php";
+require "sms_helper.php";
 
 if (!isset($_SESSION["role"]) || $_SESSION["role"] !== "student") {
     header("Location: login.php");
@@ -46,6 +47,14 @@ if (!$payment) {
         $u->execute();
         $ok = true;
         $message = "Payment successful. Reference: " . $reference;
+
+        $ph = $conn->prepare("SELECT Phone FROM Students WHERE Student_ID = ?");
+        $ph->bind_param("i", $student_id);
+        $ph->execute();
+        $st = $ph->get_result()->fetch_assoc();
+        if ($st) {
+            send_sms($st["Phone"], "Payment received. Reference: " . $reference . ". Thank you.");
+        }
     } else {
         $u = $conn->prepare("UPDATE Payments SET Status = 'Failed' WHERE Payment_ID = ?");
         $u->bind_param("i", $payment["Payment_ID"]);
