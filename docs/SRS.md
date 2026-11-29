@@ -55,7 +55,7 @@ To develop a web-based system that simplifies hostel searching, room availabilit
 # 8. External Services
 
 - **Payment:** the system uses Paystack (test mode) so students can pay the booking fee online.
-- **SMS:** the system uses Africa's Talking (sandbox) to notify students about payment confirmations and booking approvals or rejections.
+- **SMS:** the system uses Arkesel to notify students about payment confirmations and booking approvals or rejections.
 
 # 9. Database
 
